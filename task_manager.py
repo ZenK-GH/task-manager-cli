@@ -146,7 +146,36 @@ def delete_task(task_id_str):
     else:
         save_tasks(tasks_kept)
         print(f"Task Deleted! {task_id}.")
-        
+
+def update_task_description(task_id_str, new_description):
+    if not new_description:
+        print("Error: New Description cannot be empty.")
+        return
+    
+    try:
+        task_id = int(task_id_str)
+    except ValueError:
+        print(f"Error: Invalid task ID '{task_id_str}'. ID must be a number.")
+        return
+    
+    tasks = load_tasks()
+    task_found = False
+
+    for task in tasks:
+        if task['id'] == task_id:
+            task['description'] = new_description
+            task['updatedAt'] = datetime.datetime.now().isoformat()
+            task_found = True
+            break
+    
+    if task_found:
+        save_tasks(tasks)
+        print(f"Success: Updated task description for {task_id}.")
+        print(f"New description: {new_description}")
+    else:
+        print(f"Task with ID '{task_id}' not found.")
+
+
 #--------MAIN APP LOGIC---------
 
 def print_usage():
@@ -156,6 +185,7 @@ def print_usage():
     print("  list [status]         - List all tasks or filter by status (todo, in-progress, done, not-done)")
     print("  status <id> <status>  - Update a task's status('todo', 'in-progress', 'done')")
     print("  delete <id>           - Delete a task by its ID")
+    print("  update <id> <desc>    - Update a task's description")
 
 def main():
     if len(sys.argv) < 2:
@@ -179,12 +209,12 @@ def main():
         status_filter = None
         if len(sys.argv) > 2:
             status_filter = sys.argv[2]
-            
+
         list_tasks(status_filter)
 
     elif command == "status":
         if len(sys.argv) < 4:
-            print("Error: Missing arguments for 'status' command")
+            print("Error: Missing arguments for 'status' command.")
             print("Usage: python_task_manager.py status <id> <status>")
             return
         
@@ -200,6 +230,16 @@ def main():
         
         task_id_str = sys.argv[2]
         delete_task(task_id_str)
+
+    elif command == "update":
+        if len(sys.argv) < 4:
+            print("Error: Missing arguments for 'update' command.")
+            print("Usage: python_task_manager.py update <id> <new description>")
+            return
+        
+        task_id_str = sys.argv[2]
+        new_description = " ".join(sys.argv[3:])
+        update_task_description(task_id_str, new_description)
 
     else:
         print(f"Error: Unknown Command {command}")
