@@ -128,15 +128,34 @@ def update_task_status(task_id_str, new_status):
         print(f"Updated status for task {task_id} to '{new_status}'")
     else:
         print(f"Error: Task with ID {task_id} not found.")
+
+
+def delete_task(task_id_str):
+    try:
+        task_id = int(task_id_str)
+    except ValueError:
+        print(f"Error: Invalid task ID '{task_id_str}'. ID must be a number.")
+        return
+    
+
+    tasks = load_tasks()
+    tasks_kept = [task for task in tasks if task['id'] != task_id]
+    
+    if len(tasks) == len(tasks_kept):
+        print(f"Error: Task with ID {task_id} not found.")
+    else:
+        save_tasks(tasks_kept)
+        print(f"Task Deleted! {task_id}.")
+        
 #--------MAIN APP LOGIC---------
 
 def print_usage():
     print("Usage - python task_manager.py <command> [arguements]")
     print("\nCommands")
-    print("  add <description>  - Add a new task")
-    print("  list [status]      - List all tasks or filter by status (todo, in-progress, done, not-done)")
-    print("  status <id> <status> - Update a task's status('todo', 'in-progress', 'done')")
-
+    print("  add <description>     - Add a new task")
+    print("  list [status]         - List all tasks or filter by status (todo, in-progress, done, not-done)")
+    print("  status <id> <status>  - Update a task's status('todo', 'in-progress', 'done')")
+    print("  delete <id>           - Delete a task by its ID")
 
 def main():
     if len(sys.argv) < 2:
@@ -160,7 +179,7 @@ def main():
         status_filter = None
         if len(sys.argv) > 2:
             status_filter = sys.argv[2]
-
+            
         list_tasks(status_filter)
 
     elif command == "status":
@@ -172,6 +191,15 @@ def main():
         task_id_str = sys.argv[2]
         new_status = sys.argv[3]
         update_task_status(task_id_str, new_status)
+
+    elif command == "delete":
+        if len(sys.argv) < 3:
+            print("Error: Missing task ID.")
+            print("Usage: python task_manager.py delete <id>")
+            return
+        
+        task_id_str = sys.argv[2]
+        delete_task(task_id_str)
 
     else:
         print(f"Error: Unknown Command {command}")
